@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKA 12-Day Prep</title>
+<link rel="icon" href="data:,">
+<script src="vendor/marked.min.js"></script>
+<link rel="stylesheet" href="vendor/github-dark.min.css">
+<script src="vendor/highlight.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #171a23; --text: #d7dae0; --accent: #4f9cff;
+    --border: #2a2e3a; --done: #3ddc84; --warn: #ffb454;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; overflow: hidden; font-size: 17px; }
+
+  /* ── Sidebar (fixed drawer on ALL screens) ── */
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 280px;
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 8px 0; overflow-y: auto; display: flex; flex-direction: column;
+    transform: translateX(-100%); transition: transform .22s ease; z-index: 20;
+  }
+  body.sb-open #sidebar { transform: translateX(0); }
+  #sidebar { scrollbar-width: none; }
+  #sidebar::-webkit-scrollbar { display: none; }
+  #sidebar h1 { font-size: 16px; padding: 0 16px 10px; margin: 0; color: #fff; border-bottom: 1px solid var(--border); }
+  #progress-top { padding: 10px 16px 4px; font-size: 12px; color: #8a90a0; }
+  #progress-bar-top { height: 6px; background: #2a2e3a; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  #progress-fill-top { height: 100%; background: var(--done); width: 0%; transition: width .3s; }
+  #sidebar h1 small { display: block; color: #8a90a0; font-weight: normal; font-size: 11px; margin-top: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer;
+    font-size: 15.5px; border-left: 3px solid transparent; user-select: none;
+  }
+  .nav-item:hover { background: #1e2230; }
+  .nav-item.active { background: #1e2536; border-left-color: var(--accent); color: #fff; }
+  .nav-item input[type=checkbox] { accent-color: var(--done); cursor: pointer; width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-item.completed .label { color: var(--done); }
+  .nav-sep { padding: 12px 16px 4px; font-size: 10.5px; letter-spacing: 1.5px; color: #6a7080; text-transform: uppercase; }
+
+  /* ── Arrow toggle tab (middle of left edge, moves with sidebar) ── */
+  #sb-toggle {
+    position: fixed; top: 50%; left: 0; transform: translateY(-50%);
+    width: 16px; height: 40px; z-index: 30; cursor: pointer;
+    background: var(--panel); color: var(--accent); border: 1px solid var(--border); border-left: none;
+    border-radius: 0 8px 8px 0; font-size: 10px; display: flex; align-items: center; justify-content: center;
+    transition: left .22s ease; box-shadow: 2px 0 10px rgba(0,0,0,.4); padding: 0;
+  }
+  body.sb-open #sb-toggle { left: 280px; }
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 18; }
+
+  /* ── Content ── */
+  #content { flex: 1; overflow-y: auto; padding: 20px 40px 30px; height: 100vh; -webkit-overflow-scrolling: touch; transition: margin-left .22s ease; scrollbar-width: none; }
+  #content::-webkit-scrollbar { display: none; }
+  #content-inner { max-width: 920px; margin: 0 auto; font-size: 17px; line-height: 1.65; }
+  #content h1 { color: #fff; border-bottom: 2px solid var(--accent); padding-bottom: 8px; font-size: 29px; }
+  #content h2 { color: #9ecbff; margin-top: 34px; border-bottom: 1px solid var(--border); padding-bottom: 5px; font-size: 23px; }
+  #content h3 { color: #c8d3f5; font-size: 19px; }
+  #content a { color: var(--accent); }
+  #content code { background: #21252f; padding: 2px 6px; border-radius: 4px; font-size: 0.92em; color: #ffd28a; word-break: break-word; }
+  #content pre { background: #141821; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+  #content pre code { background: none; padding: 0; color: inherit; font-size: 15px; line-height: 1.6; }
+  #content table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 15.5px; display: block; overflow-x: auto; }
+  #content th, #content td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+  #content th { background: #1c2130; color: #fff; }
+  #content tr:nth-child(even) { background: #141821; }
+  #content blockquote { border-left: 4px solid var(--accent); margin: 0; padding: 4px 16px; background: #141821; }
+  .nav-buttons { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .nav-buttons button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 13px 22px; font-size: 15px; cursor: pointer; min-height: 46px;
+  }
+  .nav-buttons button:disabled { background: #2a2e3a; color: #666; cursor: default; }
+  .kc-banner {
+    background: #14231a; border: 1px solid #245c38; color: #9fe8b8; padding: 10px 14px;
+    border-radius: 8px; font-size: 14.5px; margin-bottom: 20px;
+  }
+  .kc-banner a { color: #3ddc84; }
+
+  /* ── Search ── */
+  #search-box { padding: 10px 16px; }
+  #search-box input {
+    width: 100%; background: #10131b; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 9px 12px; font-size: 14px;
+  }
+  #search-results { padding: 0 8px; }
+  .sr-item { padding: 9px 10px; font-size: 12.5px; cursor: pointer; border-radius: 6px; }
+  .sr-item:hover { background: #1e2230; }
+  .sr-item .sr-mod { color: var(--accent); font-weight: 600; }
+  .sr-item .sr-text { color: #8a90a0; display: block; margin-top: 2px; }
+  .sr-item mark { background: var(--warn); color: #000; border-radius: 2px; padding: 0 1px; }
+
+  /* ── Flashcards ── */
+  #flash-wrap { max-width: 640px; margin: 20px auto; text-align: center; }
+  #flash-cat { margin-bottom: 14px; }
+  #flash-cat select {
+    background: #10131b; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; font-size: 14px;
+  }
+  #flash-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    min-height: 240px; padding: 30px 26px; display: flex; flex-direction: column;
+    justify-content: center; cursor: pointer; user-select: none;
+  }
+  #flash-card .fc-label { font-size: 11px; letter-spacing: 2px; color: #6a7080; text-transform: uppercase; margin-bottom: 14px; }
+  #flash-card .fc-text { font-size: 21px; line-height: 1.55; color: #fff; word-break: break-word; }
+  #flash-card.answer { border-color: var(--done); }
+  #flash-card.answer .fc-label { color: var(--done); }
+  #flash-card.answer .fc-text { font-size: 18px; color: #d9ffe8; font-family: Consolas, monospace; }
+  .flash-actions { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .flash-actions button {
+    border: none; border-radius: 10px; padding: 14px 22px; font-size: 15px; cursor: pointer; min-height: 48px;
+  }
+  .fa-know { background: #1d4230; color: #7cf5b0; }
+  .fa-dunno { background: #4a2530; color: #ff9aa8; }
+  .fa-flip { background: #253048; color: #9ecbff; }
+  #flash-stats { margin-top: 16px; font-size: 13px; color: #8a90a0; }
+  #flash-stats b { color: var(--done); }
+
+  /* ── Desktop (>900px): open sidebar pushes content ── */
+  @media (min-width: 901px) {
+    body.sb-open #content { margin-left: 280px; }
+  }
+
+  /* ── Small screens (≤900px): sidebar overlays content, tight padding ── */
+  @media (max-width: 900px) {
+    #sidebar { box-shadow: 4px 0 24px rgba(0,0,0,.5); }
+    body.sb-open #overlay { display: block; }
+    #content { padding: 12px 14px 24px; }
+    #content-inner { font-size: 16.5px; }
+    #content h1 { font-size: 24px; margin-top: 4px; }
+    #content h2 { font-size: 21px; }
+    #content pre { padding: 10px 10px; }
+    #content pre code { font-size: 14px; }
+    #content th, #content td { padding: 6px 9px; }
+    #content table { font-size: 15px; }
+    .kc-banner { padding: 7px 10px; font-size: 13.5px; margin-bottom: 12px; }
+    .nav-buttons button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+  <button id="sb-toggle" onclick="toggleSidebar()" title="Show / hide menu">❯</button>
+  <div id="overlay" onclick="toggleSidebar(false)"></div>
+
+  <nav id="sidebar">
+    <h1>☸️ CKA 12-Day Prep<small>4h/day · tap ✓ when you finish a module</small></h1>
+    <div id="progress-top">
+      <span id="progress-text-top"></span>
+      <div id="progress-bar-top"><div id="progress-fill-top"></div></div>
+    </div>
+    <div id="search-box"><input id="search-input" type="search" placeholder="🔍 Search everything…" autocomplete="off"></div>
+    <div id="search-results"></div>
+    <div id="nav-list"></div>
+  </nav>
+  <main id="content"><div id="content-inner"></div></main>
+
+<script>
+const MODULES = [
+  { sep: 'Start' },
+  { file: '00-START-HERE.md',            label: '0. Start Here — The Plan' },
+  { sep: 'Phase 1 — Foundations (Days 1–7)' },
+  { file: '01-architecture-kubectl.md',  label: '1. Architecture & kubectl (Day 1)' },
+  { file: '02-workloads.md',             label: '2. Workloads (Days 2–3)' },
+  { file: '03-scheduling.md',            label: '3. Scheduling (Day 4)' },
+  { file: '04-networking.md',            label: '4. Services & Networking (Day 5)' },
+  { file: '05-storage.md',               label: '5. Storage (Day 6)' },
+  { file: '06-security-config.md',       label: '6. Config & Security (Day 7)' },
+  { sep: 'Phase 2 — Heavy Hitters (Days 8–10)' },
+  { file: '07-cluster-maintenance.md',   label: '7. Cluster Maintenance ⭐ (Day 8)' },
+  { file: '08-troubleshooting.md',       label: '8. Troubleshooting ⭐⭐ (Day 9)' },
+  { file: '12-DEEP-DIVE.md',             label: '12. Deep Dive 🔬 (Day 10)' },
+  { file: '13-PRACTICE-LABS.md',         label: '13. Practice Labs 🏋️ (Day 10)' },
+  { sep: 'Phase 3 — Simulation (Days 11–12)' },
+  { file: '14-REPO-QUESTIONS.md',        label: '14. Real-Style Questions 🎯 (Day 11)' },
+  { file: '15-REPO-DRILLS.md',           label: '15. Guided Repo Drills 🏗️ (Day 11)' },
+  { file: 'FLASHCARDS',                  label: 'Flashcards 🃏 (every day!)' },
+  { file: '09-MOCK-EXAM.md',             label: '9. MOCK EXAM 🧪 (Day 12, 2h timed)' },
+  { sep: 'Exam Day' },
+  { file: '11-CHEATSHEET.md',            label: '11. THE CHEATSHEET ⚡' },
+  { file: '10-EXAM-TIPS.md',             label: '10. Exam Tips & Traps' },
+  { file: 'yaml-templates/TEMPLATES.md', label: 'YAML Templates 📋' },
+];
+const PAGES = MODULES.filter(m => m.file);
+
+let current = 0;
+const progress = JSON.parse(localStorage.getItem('cka-progress') || '{}');
+const searchIndex = {};   // file -> text
+let flashcards = [], flashOrder = [], flashPos = 0, flashShowAnswer = false, flashKnown = 0, flashSeen = 0;
+
+function isMobile() { return window.matchMedia('(max-width: 900px)').matches; }
+function toggleSidebar(force) {
+  // force === false comes from nav clicks / overlay: only auto-close on small screens
+  if (force === false && !isMobile()) return;
+  const open = force !== undefined ? force : !document.body.classList.contains('sb-open');
+  document.body.classList.toggle('sb-open', open);
+  document.getElementById('sb-toggle').textContent = open ? '❮' : '❯';
+}
+if (!isMobile()) toggleSidebar(true);   // desktop: start open
+
+function buildNav() {
+  const list = document.getElementById('nav-list');
+  list.innerHTML = '';
+  let pageIdx = 0;
+  MODULES.forEach(m => {
+    if (m.sep) {
+      const s = document.createElement('div');
+      s.className = 'nav-sep'; s.textContent = m.sep;
+      list.appendChild(s); return;
+    }
+    const i = pageIdx++;
+    const div = document.createElement('div');
+    div.className = 'nav-item' + (i === current ? ' active' : '') + (progress[m.file] ? ' completed' : '');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !!progress[m.file];
+    cb.onclick = (e) => { e.stopPropagation(); progress[m.file] = cb.checked; save(); buildNav(); };
+    const span = document.createElement('span');
+    span.className = 'label'; span.textContent = m.label;
+    div.appendChild(cb); div.appendChild(span);
+    div.onclick = () => { load(i); toggleSidebar(false); };
+    list.appendChild(div);
+  });
+  const done = PAGES.filter(m => progress[m.file]).length;
+  const pctNum = Math.round(done / PAGES.length * 100);
+  document.getElementById('progress-text-top').textContent = `${pctNum}% complete (${done}/${PAGES.length})`;
+  document.getElementById('progress-fill-top').style.width = pctNum + '%';
+}
+function save() { localStorage.setItem('cka-progress', JSON.stringify(progress)); }
+
+async function load(i) {
+  current = i;
+  const m = PAGES[i];
+  document.title = m.label + ' — CKA';
+  const inner = document.getElementById('content-inner');
+  if (m.file === 'FLASHCARDS') { await renderFlashcards(inner, i); buildNav(); location.hash = i; return; }
+
+  // 1) Fetch the markdown
+  let md = null;
+  try {
+    const res = await fetch(m.file);
+    if (!res.ok) throw new Error(res.status);
+    md = await res.text();
+  } catch (e) {
+    if (location.protocol === 'file:') {
+      inner.innerHTML = `<h1>⚠️ Wrong way to open</h1>
+        <p>You double-clicked <code>index.html</code> — browsers block loading content this way.</p>
+        <p><b>Open this instead:</b> <a href="http://localhost:8000">http://localhost:8000</a></p>
+        <p>If the link doesn't work, double-click <code>START-SERVER.bat</code> once.</p>`;
+    } else {
+      inner.innerHTML = `<h1>⏳ Reconnecting…</h1><p>Server unreachable (${escapeHtml(String(e))}). Retrying every 2s. If this persists, double-click <code>START-SERVER.bat</code>.</p>`;
+      setTimeout(() => load(i), 2000);
+    }
+    buildNav(); location.hash = i; return;
+  }
+
+  // 2) Render it (never retry-loop on render problems)
+  searchIndex[m.file] = md;
+  let html;
+  try { html = marked.parse(md); }
+  catch (e) { html = '<pre style="white-space:pre-wrap">' + escapeHtml(md) + '</pre>'; }
+  inner.innerHTML =
+    `<div class="kc-banner">🧪 Practice terminal: <a href="https://killercoda.com/playgrounds/scenario/kubernetes" target="_blank">killercoda Kubernetes playground</a> — do every drill hands-on.</div>`
+    + html + navButtons(i);
+  try { if (window.hljs) inner.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el)); } catch (e) {}
+  document.getElementById('content').scrollTop = 0;
+  buildNav();
+  location.hash = i;
+}
+
+function navButtons(i) {
+  return `<div class="nav-buttons">
+    <button ${i === 0 ? 'disabled' : ''} onclick="load(${i - 1})">← Prev</button>
+    <button onclick="markDoneNext(${i})">${i === PAGES.length - 1 ? 'Finish ✔' : 'Done → Next'}</button>
+  </div>`;
+}
+function markDoneNext(i) {
+  progress[PAGES[i].file] = true; save();
+  if (i < PAGES.length - 1) load(i + 1); else buildNav();
+}
+
+/* ── Flashcards ── */
+async function renderFlashcards(inner, i) {
+  if (!flashcards.length) {
+    try { flashcards = await (await fetch('flashcards.json')).json(); }
+    catch (e) { inner.innerHTML = '<h1>⚠️ flashcards.json not found</h1>'; return; }
+  }
+  const cats = ['All', ...new Set(flashcards.map(c => c.cat))];
+  inner.innerHTML = `
+    <h1>🃏 Flashcards — Rapid Recall</h1>
+    <p>Tap the card to flip. Be honest: <b style="color:#7cf5b0">Knew it</b> or <b style="color:#ff9aa8">Again</b> (missed cards come back). Do the whole deck until 90%+.</p>
+    <div id="flash-wrap">
+      <div id="flash-cat">Category:
+        <select id="fc-select" onchange="startDeck(this.value)">${cats.map(c => `<option>${c}</option>`).join('')}</select>
+      </div>
+      <div id="flash-card" onclick="flipCard()"></div>
+      <div class="flash-actions">
+        <button class="fa-flip" onclick="flipCard()">🔄 Flip</button>
+        <button class="fa-know" onclick="answerCard(true)">✔ Knew it</button>
+        <button class="fa-dunno" onclick="answerCard(false)">↺ Again</button>
+      </div>
+      <div id="flash-stats"></div>
+    </div>
+    ${navButtons(i)}`;
+  startDeck('All');
+}
+function startDeck(cat) {
+  const deck = flashcards.map((c, idx) => ({...c, idx})).filter(c => cat === 'All' || c.cat === cat);
+  flashOrder = deck.sort(() => Math.random() - 0.5);
+  flashPos = 0; flashKnown = 0; flashSeen = 0;
+  showCard();
+}
+function showCard() {
+  flashShowAnswer = false;
+  const el = document.getElementById('flash-card');
+  if (!flashOrder.length || flashPos >= flashOrder.length) {
+    el.className = 'answer';
+    el.innerHTML = `<div class="fc-label">DECK COMPLETE</div><div class="fc-text">Score: ${flashKnown}/${flashSeen} (${flashSeen ? Math.round(flashKnown/flashSeen*100) : 0}%). ${flashKnown/Math.max(flashSeen,1) >= 0.9 ? 'Exam-ready on this deck! 🏆' : 'Run it again — repetition wins.'}</div>`;
+    updateStats(); return;
+  }
+  const c = flashOrder[flashPos];
+  el.className = '';
+  el.innerHTML = `<div class="fc-label">QUESTION · ${c.cat} · ${flashPos + 1}/${flashOrder.length}</div><div class="fc-text">${escapeHtml(c.q)}</div>`;
+  updateStats();
+}
+function flipCard() {
+  if (flashPos >= flashOrder.length) return;
+  flashShowAnswer = !flashShowAnswer;
+  const c = flashOrder[flashPos];
+  const el = document.getElementById('flash-card');
+  if (flashShowAnswer) {
+    el.className = 'answer';
+    el.innerHTML = `<div class="fc-label">ANSWER</div><div class="fc-text">${escapeHtml(c.a)}</div>`;
+  } else showCard();
+}
+function answerCard(knew) {
+  if (flashPos >= flashOrder.length) return;
+  flashSeen++;
+  if (knew) flashKnown++;
+  else flashOrder.push(flashOrder[flashPos]);   // requeue missed card
+  flashPos++;
+  showCard();
+}
+function updateStats() {
+  const s = document.getElementById('flash-stats');
+  if (s) s.innerHTML = `Known: <b>${flashKnown}</b> / Answered: ${flashSeen} &nbsp;·&nbsp; Remaining: ${Math.max(flashOrder.length - flashPos, 0)}`;
+}
+function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+/* ── Search ── */
+async function ensureIndex() {
+  await Promise.all(PAGES.filter(m => m.file !== 'FLASHCARDS' && !searchIndex[m.file]).map(async m => {
+    try { searchIndex[m.file] = await (await fetch(m.file)).text(); } catch (e) {}
+  }));
+}
+document.getElementById('search-input').addEventListener('input', async function () {
+  const q = this.value.trim().toLowerCase();
+  const box = document.getElementById('search-results');
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  await ensureIndex();
+  const results = [];
+  PAGES.forEach((m, i) => {
+    const text = searchIndex[m.file]; if (!text) return;
+    const lower = text.toLowerCase();
+    let pos = lower.indexOf(q);
+    let count = 0;
+    while (pos !== -1 && count < 2) {
+      const snippet = text.slice(Math.max(0, pos - 32), pos + q.length + 48).replace(/\n/g, ' ');
+      results.push({ i, label: m.label, snippet, q });
+      pos = lower.indexOf(q, pos + 200);
+      count++;
+    }
+  });
+  box.innerHTML = results.slice(0, 12).map(r =>
+    `<div class="sr-item" onclick="load(${r.i});toggleSidebar(false);document.getElementById('search-results').innerHTML='';document.getElementById('search-input').value=''">
+      <span class="sr-mod">${r.label}</span>
+      <span class="sr-text">…${escapeHtml(r.snippet).replace(new RegExp(r.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), s => `<mark>${s}</mark>`)}…</span>
+    </div>`).join('') || '<div class="sr-item">No matches</div>';
+});
+
+const start = parseInt(location.hash.slice(1));
+load(Number.isInteger(start) && start >= 0 && start < PAGES.length ? start : 0);
+</script>
+</body>
+</html>
